@@ -1,0 +1,24 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: build/Dockerfile
+    image: nodejs-demoapp-compose:v1
+    container_name: demo_app_compose
+    restart: unless-stopped
+    expose:
+      - "3000"                  # тільки внутрішній порт
+    environment:
+      - NODE_ENV=production     # якщо хочеш, можна додати свої змінні
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-proxy-compose
+    restart: unless-stopped
+    ports:
+      - "80:80"               # localhost:80 → Nginx на 80
+    volumes:
+      - ./nginx-config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
